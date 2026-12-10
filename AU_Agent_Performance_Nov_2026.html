@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Composite Performance Score — Nov 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+:root { --font-anthropic-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-anthropic-serif: Georgia, "Times New Roman", serif;
+  --font-anthropic-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; color-scheme: light; }
+html, body { margin:0; padding:0; background:#f3f6fb; }
+#dash-root { min-height:100vh; }
+@media print { .vs-bar .vs-tools, #btn-weights { display:none; } .vs-card { break-inside:avoid; } }
+</style>
+<script>
+(() => {
+  const DATA = {"agents": [{"agent": "Elsaba", "month": "Nov 2026", "rank": 1, "technical": 96.5333, "kpi": 95.86, "csat_dsat": 100.0, "quality_closure": 97.4988, "composite": 97.3574, "rating": "Exceeds Expectations", "strongest_area": "CSAT / DSAT", "focus_area": "KPI", "resolution_score": 60.0, "technical_qa_pct": 0.848, "tickets_qad": 5.0, "csat_good": 6.0, "dsat_bad": 0.0, "net_points": 6.0, "ticket_quality_pct": 0.86, "closure_rate_pct": 0.9394, "backlog_pct": 0.0606}, {"agent": "Advaith", "month": "Nov 2026", "rank": 2, "technical": 95.7333, "kpi": 91.3, "csat_dsat": 100.0, "quality_closure": 93.2713, "composite": 94.7559, "rating": "Exceeds Expectations", "strongest_area": "CSAT / DSAT", "focus_area": "KPI", "resolution_score": 60.0, "technical_qa_pct": 0.836, "tickets_qad": 5.0, "csat_good": 10.0, "dsat_bad": 0.0, "net_points": 10.0, "ticket_quality_pct": 0.856, "closure_rate_pct": 0.9135, "backlog_pct": 0.0865}], "pillars": [{"pillar": "Technical", "weight": 0.2}, {"pillar": "KPI", "weight": 0.35}, {"pillar": "CSAT / DSAT", "weight": 0.25}, {"pillar": "Quality & Closure", "weight": 0.2}], "bands": [{"rating": "Needs Improvement", "min_score": 0.0}, {"rating": "Developing", "min_score": 60.0}, {"rating": "Meets Expectations", "min_score": 75.0}, {"rating": "Exceeds Expectations", "min_score": 90.0}]};
+  const calcs = {}, draws = {}, cache = {};
+  const made = new WeakMap();
+  const data = (name) => {
+    if (DATA[name]) return { status: 'ok', data: DATA[name] };
+    const c = calcs[name];
+    if (!c) return { status: 'error', data: null };
+    if (!cache[name]) cache[name] = c.fn(...c.inputs.map((i) => data(i).data || []));
+    return { status: 'ok', data: cache[name] };
+  };
+  const run = (name) => {
+    const def = draws[name]; if (!def) return;
+    document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => {
+      if (el.closest('[hidden]') || el.closest('template')) return;
+      try {
+        if (typeof def === 'function') def(el);
+        else {
+          if (!made.has(el)) { el.replaceChildren(); made.set(el, def.mount ? def.mount(el) : {}); }
+          def.update(el, made.get(el));
+        }
+      } catch (e) { console.error(name, e); }
+    });
+  };
+  let ready = false;
+  window.dash = {
+    data,
+    calc: (name, c) => { calcs[name] = c; },
+    draw: (name, def) => { if (def) { draws[name] = def; if (ready) run(name); } else run(name); },
+    setLink: (id) => { try { history.replaceState(null, '', '#' + id); } catch (e) {} },
+    setParams: () => {}, params: () => ({})
+  };
+  const runAll = () => Object.keys(draws).forEach(run);
+  document.addEventListener('DOMContentLoaded', () => {
+    ready = true; runAll();
+    new MutationObserver((ms) => ms.forEach((m) => { if (!m.target.hidden) m.target.querySelectorAll('[data-draw]').forEach((el) => run(el.dataset.draw)); }))
+      .observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+    let t; let w = window.innerWidth;
+    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (window.innerWidth !== w) { w = window.innerWidth; runAll(); } }, 150); });
+  });
+})();
+</script>
+</head>
+<body>
+<div id="dash-root">
+<style>
+#dash-root { --dash-gutter: 0; }
+.vs { --ink:#0f172a; --muted:#64748b; --line:#e4e9f2; --page:#f3f6fb; --card:#ffffff; --brand:#3b5bdb; --brand-d:#2b44b8; --brand-xl:#eef2ff; --navy:#0f1a33;
+  --good:#047857; --good-bg:#ecfdf5; --good-line:#a7f3d0; --warn:#b45309; --warn-bg:#fffbeb; --warn-line:#fde68a;
+  --sh:0 1px 2px rgba(15,23,42,.04), 0 6px 20px rgba(15,23,42,.06);
+  background:var(--page); color:var(--ink); font-family:var(--font-anthropic-sans); min-height:100%; }
+.vs * { box-sizing:border-box; }
+.vs [hidden] { display:none !important; }
+.vs-num { font-family:var(--font-anthropic-mono); font-variant-numeric:tabular-nums; }
+.vs-top { background:var(--navy); color:#fff; padding:16px clamp(14px,4vw,72px); }
+.vs-top-in { max-width:1280px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 24px; }
+.vs-brand { display:flex; align-items:center; gap:14px; min-width:0; }
+.vs-logo { width:48px; height:48px; flex:none; border-radius:12px; display:grid; place-items:center; color:#fbbf24; background:linear-gradient(135deg,#1e293b,#111827); box-shadow:inset 0 0 0 2px #6366f1, 0 0 0 1px rgba(255,255,255,.04); }
+.vs-tags { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 6px; }
+.vs-tag { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:3px 9px; border-radius:6px; background:rgba(99,102,241,.16); color:#a5b4fc; border:1px solid rgba(129,140,248,.3); }
+.vs-tag.month { text-transform:none; letter-spacing:0; background:rgba(16,185,129,.12); color:#a7f3d0; border-color:rgba(52,211,153,.3); display:inline-flex; align-items:center; gap:6px; }
+.vs-tag.month::before { content:""; width:6px; height:6px; border-radius:50%; background:#34d399; }
+.vs-title { margin:0; font-size:clamp(18px,2.2vw,22px); font-weight:700; letter-spacing:-.01em; }
+.vs-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.vs-btn { display:inline-flex; align-items:center; gap:7px; font:inherit; font-size:13px; font-weight:600; padding:8px 14px; border-radius:9px; cursor:pointer; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04); color:#e2e8f0; }
+.vs-btn:hover { background:rgba(255,255,255,.1); }
+.vs-btn.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+.vs-btn.primary:hover { background:var(--brand-d); }
+.vs-btn[aria-expanded=true] { background:var(--brand); border-color:var(--brand); color:#fff; }
+.vs-chip-dark { display:inline-flex; align-items:center; gap:7px; font-size:13px; padding:8px 14px; border-radius:9px; border:1px solid rgba(255,255,255,.14); color:#cbd5e1; }
+.vs-chip-dark b { color:#fff; }
+.vs-main { max-width:1280px; margin:0 auto; padding:24px clamp(14px,4vw,72px) 40px; display:flex; flex-direction:column; gap:22px; }
+.vs-bar { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:var(--sh); display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+.vs-tabs { display:flex; flex-wrap:wrap; gap:4px; background:#f1f4f9; border:1px solid var(--line); border-radius:11px; padding:4px; }
+.vs-tab { display:inline-flex; align-items:center; gap:7px; font:inherit; font-size:13px; font-weight:600; color:#475569; background:none; border:0; border-radius:8px; padding:8px 13px; cursor:pointer; }
+.vs-tab:hover { color:var(--ink); }
+.vs-tab.on { background:#fff; color:var(--brand); box-shadow:0 1px 3px rgba(15,23,42,.1); }
+.vs-tools { display:flex; flex-wrap:wrap; gap:10px; flex:1 1 360px; justify-content:flex-end; }
+.vs-search { position:relative; flex:1 1 220px; max-width:300px; }
+.vs-search svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8; }
+.vs-search input { width:100%; font:inherit; font-size:13px; padding:9px 12px 9px 36px; border:1px solid #d6dde8; border-radius:9px; background:#fff; color:var(--ink); }
+.vs-sort { display:flex; align-items:center; gap:4px; border:1px solid #d6dde8; border-radius:9px; padding:0 4px 0 12px; background:#fff; }
+.vs-sort label { font-size:13px; color:var(--muted); white-space:nowrap; }
+.vs-sort select { font:inherit; font-size:13px; border:0; background:none; padding:9px 6px; color:var(--ink); cursor:pointer; }
+.vs-dir { border:0; border-left:1px solid var(--line); background:none; color:var(--brand); padding:6px 8px; cursor:pointer; display:grid; place-items:center; }
+.vs-dir.desc svg { transform:scaleY(-1); }
+.vs-search input:focus, .vs-sort select:focus-visible, .vs-tab:focus-visible, .vs-btn:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+.vs-panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:clamp(16px,2.4vw,24px); box-shadow:var(--sh); }
+.vs-panel h2 { margin:0 0 4px; font-size:16px; font-weight:700; }
+.vs-panel .sub { margin:0 0 16px; font-size:13px; color:var(--muted); }
+.vs-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr)); gap:22px; }
+.vs-empty { text-align:center; color:var(--muted); font-size:14px; padding:40px; background:var(--card); border:1px dashed var(--line); border-radius:14px; }
+.vs-card { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--sh); overflow:hidden; display:flex; flex-direction:column; }
+.vs-card-top { padding:22px 22px 18px; display:flex; flex-direction:column; gap:16px; }
+.vs-who { display:flex; gap:14px; align-items:flex-start; justify-content:space-between; }
+.vs-who-l { display:flex; gap:12px; align-items:center; min-width:0; }
+.vs-av { width:42px; height:42px; flex:none; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:800; font-size:14px; letter-spacing:.02em; background:linear-gradient(135deg,#1e293b,#0f172a); box-shadow:0 0 0 3px #fff, 0 0 0 4px var(--line); }
+.vs-name-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.vs-name { margin:0; font-size:20px; font-weight:800; letter-spacing:-.01em; }
+.vs-rank { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; border:1px solid var(--line); background:#f8fafc; color:#334155; }
+.vs-rank.gold { background:#fef9c3; border-color:#fde047; color:#854d0e; }
+.vs-rank.silver { background:#f1f5f9; border-color:#cbd5e1; color:#334155; }
+.vs-rank.bronze { background:#ffedd5; border-color:#fdba74; color:#9a3412; }
+.vs-tags2 { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.vs-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:3px 9px; border-radius:6px; }
+.vs-pill.rate { background:var(--good-bg); color:var(--good); }
+.vs-pill.rate::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+.vs-pill.rate.meets { background:var(--brand-xl); color:var(--brand-d); }
+.vs-pill.rate.dev { background:var(--warn-bg); color:var(--warn); }
+.vs-pill.rate.needs { background:#fef2f2; color:#b91c1c; }
+.vs-pill.pos { background:var(--good-bg); color:var(--good); }
+.vs-pill.neg { background:var(--warn-bg); color:var(--warn); }
+.vs-comp { flex:none; text-align:center; border:1px solid #c7d2fe; background:linear-gradient(180deg,#f5f7ff,#eef2ff); border-radius:12px; padding:10px 16px; min-width:92px; }
+.vs-comp b { display:block; font-size:24px; color:var(--brand); font-weight:700; line-height:1.15; }
+.vs-comp span { font-size:10px; font-weight:700; letter-spacing:.1em; color:var(--brand); }
+.vs-areas { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.vs-area { border-radius:10px; padding:10px 12px; border:1px solid; }
+.vs-area.str { background:var(--good-bg); border-color:var(--good-line); }
+.vs-area.foc { background:var(--warn-bg); border-color:var(--warn-line); }
+.vs-area p { margin:0; display:flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.vs-area.str p { color:var(--good); } .vs-area.foc p { color:var(--warn); }
+.vs-area b { display:block; margin-top:4px; font-size:13.5px; font-weight:700; color:var(--ink); }
+.vs-pillars { border-top:1px solid var(--line); padding:18px 22px 20px; background:linear-gradient(180deg,#fbfcfe,#fff); display:flex; flex-direction:column; gap:14px; }
+.vs-pillars-head { display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#475569; }
+.vs-pillars-head span { display:inline-flex; align-items:center; gap:6px; font-weight:500; letter-spacing:0; text-transform:none; color:var(--muted); }
+.vs-pillars-head span i { width:9px; height:9px; background:var(--ink); border-radius:1px; }
+.vs-p-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:7px; font-size:13px; }
+.vs-p-name { display:inline-flex; align-items:center; gap:8px; color:#1e293b; }
+.vs-p-name i { width:8px; height:8px; border-radius:50%; }
+.vs-p-name small { color:#94a3b8; font-size:11px; }
+.vs-p-val { display:inline-flex; align-items:center; gap:8px; }
+.vs-p-val b { font-family:var(--font-anthropic-mono); font-variant-numeric:tabular-nums; font-size:13px; }
+.vs-delta { font-style:normal; font-family:var(--font-anthropic-mono); font-size:11px; font-weight:600; padding:2px 6px; border-radius:5px; background:var(--good-bg); color:var(--good); min-width:42px; text-align:center; }
+.vs-delta.neg { background:var(--warn-bg); color:var(--warn); }
+.vs-track { position:relative; height:10px; border-radius:6px; background:#edf1f7; }
+.vs-fill { position:absolute; left:0; top:0; bottom:0; width:0; border-radius:6px; }
+.vs-mark { position:absolute; top:-2px; bottom:-2px; width:4px; margin-left:-2px; border-radius:2px; background:var(--ink); box-shadow:0 0 0 1.5px #fff; left:0; }
+.vs-foot { border-top:1px solid var(--line); padding:14px 22px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+.vs-foot-l { display:flex; flex-wrap:wrap; gap:8px; }
+.vs-mini { font-size:12px; padding:5px 10px; border-radius:7px; border:1px solid var(--good-line); background:var(--good-bg); color:var(--good); }
+.vs-mini.plain { border-color:var(--line); background:#f1f4f9; color:#475569; }
+.vs-mini b { font-family:var(--font-anthropic-mono); font-variant-numeric:tabular-nums; }
+.vs-lbtn { display:inline-flex; align-items:center; gap:7px; font:inherit; font-size:13px; font-weight:600; padding:7px 14px; border-radius:9px; cursor:pointer; border:1px solid #c7d2fe; background:var(--brand-xl); color:var(--brand); }
+.vs-lbtn:hover { background:#e0e7ff; }
+.vs-prof { border-top:1px solid var(--line); background:#f8fafc; padding:16px 22px 18px; display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+.vs-prof div { background:#fff; border:1px solid var(--line); border-radius:9px; padding:9px 11px; }
+.vs-prof p { margin:0; font-size:10.5px; color:var(--muted); font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+.vs-prof b { display:block; margin-top:3px; font-family:var(--font-anthropic-mono); font-size:15px; font-variant-numeric:tabular-nums; }
+.vs-chart { position:relative; min-height:240px; }
+.vs-chart svg { display:block; width:100%; overflow:visible; }
+.vs-chart .tick text { fill:var(--muted); font-size:11px; }
+.vs-chart .domain { display:none; }
+.vs-legend { display:flex; flex-wrap:wrap; gap:8px 18px; font-size:12px; color:var(--muted); margin:0 0 12px; }
+.vs-legend span { display:inline-flex; align-items:center; gap:7px; }
+.vs-legend i { width:10px; height:10px; border-radius:3px; display:inline-block; }
+.vs-tip { position:absolute; pointer-events:none; background:#fff; border:1px solid var(--line); box-shadow:0 10px 24px rgba(15,23,42,.14); border-radius:8px; padding:8px 11px; font-size:12px; line-height:1.5; color:var(--ink); white-space:nowrap; z-index:2; }
+.vs-tip b { color:var(--brand-d); }
+.vs-grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr)); gap:22px; }
+.vs-tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; }
+.vs-table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+.vs-table th { text-align:right; background:#f8fafc; color:#475569; font-weight:700; font-size:11px; letter-spacing:.06em; text-transform:uppercase; padding:11px 14px; white-space:nowrap; border-bottom:1px solid var(--line); }
+.vs-table th:first-child, .vs-table td:first-child, .vs-table th.l, .vs-table td.l { text-align:left; }
+.vs-table td { text-align:right; padding:11px 14px; border-bottom:1px solid var(--line); white-space:nowrap; }
+.vs-table tbody tr:hover td { background:#f8fafc; }
+.vs-table td.heat { font-family:var(--font-anthropic-mono); }
+.vs-table tfoot td { font-weight:700; background:var(--brand-xl); color:var(--brand-d); border-bottom:0; }
+.vs-table th.grp { text-align:center; color:var(--brand); background:#f1f4ff; }
+.vs-hi { color:var(--brand); font-weight:700; }
+.vs-badge { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:3px 9px; border-radius:6px; background:var(--good-bg); color:var(--good); }
+.vs-badge.meets { background:var(--brand-xl); color:var(--brand-d); }
+.vs-badge.dev { background:var(--warn-bg); color:var(--warn); }
+.vs-badge.needs { background:#fef2f2; color:#b91c1c; }
+.vs-h2h-pick { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:0 0 18px; }
+.vs-h2h-pick select { font:inherit; font-size:14px; font-weight:600; padding:9px 12px; border:1px solid #d6dde8; border-radius:9px; background:#fff; color:var(--ink); min-width:160px; }
+.vs-h2h-pick span { font-size:12px; font-weight:800; color:var(--muted); letter-spacing:.1em; }
+.vs-h2h-head { display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:stretch; margin:0 0 18px; }
+.vs-h2h-side { border-radius:12px; padding:14px 16px; border:1px solid var(--line); }
+.vs-h2h-side.a { background:linear-gradient(135deg,#eef2ff,#fff); border-color:#c7d2fe; }
+.vs-h2h-side.b { background:linear-gradient(225deg,#ecfeff,#fff); border-color:#a5f3fc; text-align:right; }
+.vs-h2h-side p { margin:0; font-size:15px; font-weight:800; }
+.vs-h2h-side b { display:block; font-family:var(--font-anthropic-mono); font-size:28px; margin-top:2px; }
+.vs-h2h-side.a b { color:var(--brand); } .vs-h2h-side.b b { color:#0e7490; }
+.vs-h2h-side small { font-size:12px; color:var(--muted); }
+.vs-h2h-vs { align-self:center; font-weight:900; font-size:13px; color:#fff; background:var(--navy); border-radius:50%; width:40px; height:40px; display:grid; place-items:center; }
+.vs-method { font-size:13px; color:#475569; line-height:1.65; }
+.vs-method ul { margin:10px 0 0; padding-left:18px; }
+.vs-formula { background:#f8fafc; border:1px solid var(--line); border-left:3px solid var(--brand); border-radius:8px; padding:11px 14px; font-size:13px; color:var(--ink); margin:0 0 16px; }
+.vs-src { font-size:11px; color:var(--muted); text-align:center; margin:4px 0 0; }
+[data-dash-source-state=refreshing] { opacity:.5; }
+@media (max-width:560px) { .vs-areas { grid-template-columns:1fr; } .vs-who { flex-direction:column; } .vs-h2h-head { grid-template-columns:1fr; } .vs-h2h-side.b { text-align:left; } .vs-h2h-vs { justify-self:center; } }
+@media (prefers-reduced-motion: no-preference) { .vs-fill { transition:width .8s cubic-bezier(.22,1,.36,1); } .vs-mark { transition:left .8s cubic-bezier(.22,1,.36,1); } }
+</style>
+
+<div class="vs">
+  <header class="vs-top">
+    <div class="vs-top-in">
+      <div class="vs-brand">
+        <div class="vs-logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div>
+        <div>
+          <div class="vs-tags"><span class="vs-tag">VoiceStack | AU L1 Support</span><span class="vs-tag month" data-draw="month" data-source="agents" data-field="month" data-row="0">—</span></div>
+          <h1 class="vs-title">Agent Composite Performance Score</h1>
+        </div>
+      </div>
+      <div class="vs-actions">
+        <button class="vs-btn" type="button" id="btn-weights" aria-expanded="false" aria-controls="weights"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h0"/></svg> Weighting Model</button>
+        <span class="vs-chip-dark"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg> Team avg: <b class="vs-num" data-draw="team-avg" data-source="team" data-field="composite" data-row="0">—</b></span>
+        <span class="vs-chip-dark"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg> Cohort: <b data-draw="cohort">—</b> Agents</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="vs-main">
+    <section class="vs-panel" id="weights" hidden>
+      <h2>Weighting model</h2>
+      <p class="sub">How each agent's composite score out of 100 is calculated.</p>
+      <p class="vs-formula">Composite = Technical × 20% + KPI × 35% + CSAT/DSAT × 25% + Quality &amp; Closure × 20%</p>
+      <div class="vs-grid2">
+        <div class="vs-tablewrap">
+          <table class="vs-table" data-source="pillars" data-row-key="pillar">
+            <thead><tr><th class="l" data-field="pillar">Pillar</th><th data-field="weight">Weight</th></tr></thead>
+            <tbody data-draw="weight-rows"></tbody>
+          </table>
+        </div>
+        <div class="vs-tablewrap">
+          <table class="vs-table" data-source="bands" data-row-key="rating">
+            <thead><tr><th class="l" data-field="rating">Rating</th><th data-field="min_score">From score</th></tr></thead>
+            <tbody data-draw="band-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="vs-method">
+        <ul>
+          <li>Technical: Technical QA score 60% (target 90%) and resolution score out of 60, 40% (target 100%).</li>
+          <li>KPI: the KPI score from the KPI sheet, used directly (0–100).</li>
+          <li>CSAT / DSAT: each Good rating adds 1 point and each Bad rating removes 1.5; net points are scored against the maximum possible.</li>
+          <li>Quality &amp; Closure: ticket quality score 50% (target 90%), correct closure rate 25% (target 95%) and backlog 25% (target 7.5%, lower is better).</li>
+          <li>Metrics without data are excluded and their pillar is re-weighted. The team benchmark is the average of all agents.</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="vs-bar">
+      <div class="vs-tabs" role="tablist" aria-label="Views">
+        <button class="vs-tab on" role="tab" type="button" data-tab="leaderboard" aria-selected="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg> Leaderboard Cards</button>
+        <button class="vs-tab" role="tab" type="button" data-tab="pillars" aria-selected="false"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Pillar Breakdown</button>
+        <button class="vs-tab" role="tab" type="button" data-tab="matrix" aria-selected="false"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg> Scorecard Matrix</button>
+        <button class="vs-tab" role="tab" type="button" data-tab="head-to-head" aria-selected="false"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg> Head-to-Head</button>
+      </div>
+      <div class="vs-tools">
+        <div class="vs-search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="vs-q" placeholder="Filter agents, strengths, focus…" aria-label="Filter agents"></div>
+        <div class="vs-sort">
+          <label for="vs-sort">Sort by:</label>
+          <select id="vs-sort">
+            <option value="rank">Rank</option>
+            <option value="composite">Composite</option>
+            <option value="agent">Name</option>
+            <option value="technical">Technical</option>
+            <option value="kpi">KPI</option>
+            <option value="csat_dsat">CSAT / DSAT</option>
+            <option value="quality_closure">Quality &amp; Closure</option>
+          </select>
+          <button class="vs-dir" type="button" id="vs-dir" aria-label="Reverse sort order"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <section id="leaderboard" data-view>
+      <div class="vs-cards" data-draw="board" data-source="agents team"></div>
+      <p class="vs-empty" id="board-empty" hidden>No agents match this filter.</p>
+    </section>
+
+    <section id="pillars" data-view hidden>
+      <div class="vs-grid2">
+        <div class="vs-panel">
+          <h2>Pillar scores by agent</h2>
+          <p class="sub">Each pillar scored 0–100. The dashed line is the Exceeds Expectations threshold.</p>
+          <div class="vs-chart" data-draw="pillar-chart" data-source="agents bands"></div>
+        </div>
+        <div class="vs-panel">
+          <h2>How each composite is built</h2>
+          <p class="sub">Weighted points each pillar adds to the composite (pillar score × weight).</p>
+          <div class="vs-chart" data-draw="contrib-chart" data-source="contributions"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="matrix" data-view hidden>
+      <div class="vs-panel">
+        <h2>Scorecard matrix</h2>
+        <p class="sub">Pillar scores, composite and rating. Darker cells are higher scores; the bottom row is the team benchmark.</p>
+        <div class="vs-tablewrap">
+          <table class="vs-table" data-source="agents" data-row-key="agent">
+            <thead><tr>
+              <th data-field="rank">Rank</th><th class="l" data-field="agent">Agent</th>
+              <th data-field="technical">Technical (20%)</th><th data-field="kpi">KPI (35%)</th><th data-field="csat_dsat">CSAT / DSAT (25%)</th>
+              <th data-field="quality_closure">Quality &amp; Closure (20%)</th>
+              <th data-field="composite">Composite</th><th class="l" data-field="rating">Rating</th>
+            </tr></thead>
+            <tbody data-draw="matrix-rows"></tbody>
+            <tfoot data-draw="team-row"></tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="vs-panel" style="margin-top:22px">
+        <h2>Underlying inputs</h2>
+        <p class="sub">The figures recorded for each agent this month.</p>
+        <div class="vs-tablewrap">
+          <table class="vs-table" data-source="agents" data-row-key="agent">
+            <thead>
+              <tr><th class="l"></th><th class="grp" colspan="3">Technical</th><th class="grp" colspan="3">CSAT / DSAT</th><th class="grp" colspan="3">Quality &amp; closure</th></tr>
+              <tr>
+                <th class="l" data-field="agent">Agent</th>
+                <th data-field="resolution_score">Resolution (/60)</th><th data-field="technical_qa_pct">Technical QA</th><th data-field="tickets_qad">QA'd</th>
+                <th data-field="csat_good">Good</th><th data-field="dsat_bad">Bad</th><th data-field="net_points">Net pts</th>
+                <th data-field="ticket_quality_pct">Ticket quality</th><th data-field="closure_rate_pct">Closure rate</th><th data-field="backlog_pct">Backlog</th>
+              </tr>
+            </thead>
+            <tbody data-draw="input-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="head-to-head" data-view hidden>
+      <div class="vs-panel">
+        <h2>Head-to-head</h2>
+        <p class="sub">Pick two agents to compare pillar by pillar.</p>
+        <div class="vs-h2h-pick">
+          <select data-draw="h2h-a" data-source="agents" aria-label="First agent"></select>
+          <span>VS</span>
+          <select data-draw="h2h-b" data-source="agents" aria-label="Second agent"></select>
+        </div>
+        <div class="vs-h2h-head">
+          <div class="vs-h2h-side a"><p data-draw="h2h-name-a">—</p><b data-draw="h2h-comp-a">—</b><small>Composite · leads <span data-draw="h2h-wins-a">—</span> of 4 pillars</small></div>
+          <div class="vs-h2h-vs">VS</div>
+          <div class="vs-h2h-side b"><p data-draw="h2h-name-b">—</p><b data-draw="h2h-comp-b">—</b><small>Composite · leads <span data-draw="h2h-wins-b">—</span> of 4 pillars</small></div>
+        </div>
+        <div class="vs-chart" data-draw="h2h-chart" data-source="agents"></div>
+      </div>
+    </section>
+
+    <p class="vs-src">Source: AU Agent Performance Score workbook. Scores shown to one decimal place.</p>
+  </div>
+
+  <template id="vs-card-tpl">
+    <article class="vs-card">
+      <div class="vs-card-top">
+        <div class="vs-who">
+          <div class="vs-who-l">
+            <div class="vs-av" data-slot="initials" aria-hidden="true"></div>
+            <div>
+              <div class="vs-name-row"><h3 class="vs-name" data-slot="agent">—</h3><span class="vs-rank"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5 2-5h4l-2.5 8"/></svg> <span>Rank #<span data-slot="rank">—</span> <span data-slot="medal"></span></span></span></div>
+              <div class="vs-tags2"><span class="vs-pill rate" data-slot="rating">—</span><span class="vs-pill vs-bench"><span class="vs-num" data-slot="bench">—</span>&nbsp;vs benchmark</span></div>
+            </div>
+          </div>
+          <div class="vs-comp"><b class="vs-num" data-slot="composite">—</b><span>COMPOSITE</span></div>
+        </div>
+        <div class="vs-areas">
+          <div class="vs-area str"><p><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg> Strongest area</p><b data-slot="strongest_area">—</b></div>
+          <div class="vs-area foc"><p><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg> Target focus</p><b data-slot="focus_area">—</b></div>
+        </div>
+      </div>
+      <div class="vs-pillars">
+        <div class="vs-pillars-head">Pillar evaluation performance<span><i></i>Team benchmark</span></div>
+          <div class="vs-p" data-pillar="technical">
+            <div class="vs-p-head"><span class="vs-p-name"><i style="background:#4f6bed"></i>Technical <small>(20%)</small></span><span class="vs-p-val"><b data-slot="technical">—</b><em class="vs-delta" data-slot="d-technical">—</em></span></div>
+            <div class="vs-track"><div class="vs-fill" style="background:linear-gradient(90deg,#6d8cff,#4338ca)"></div><div class="vs-mark" title="Team benchmark"></div></div>
+          </div>
+          <div class="vs-p" data-pillar="kpi">
+            <div class="vs-p-head"><span class="vs-p-name"><i style="background:#9333ea"></i>KPI <small>(35%)</small></span><span class="vs-p-val"><b data-slot="kpi">—</b><em class="vs-delta" data-slot="d-kpi">—</em></span></div>
+            <div class="vs-track"><div class="vs-fill" style="background:linear-gradient(90deg,#b46cf5,#8b2fe0)"></div><div class="vs-mark" title="Team benchmark"></div></div>
+          </div>
+          <div class="vs-p" data-pillar="csat_dsat">
+            <div class="vs-p-head"><span class="vs-p-name"><i style="background:#0f9f7a"></i>CSAT / DSAT <small>(25%)</small></span><span class="vs-p-val"><b data-slot="csat_dsat">—</b><em class="vs-delta" data-slot="d-csat_dsat">—</em></span></div>
+            <div class="vs-track"><div class="vs-fill" style="background:linear-gradient(90deg,#2dd4a7,#0f8a6c)"></div><div class="vs-mark" title="Team benchmark"></div></div>
+          </div>
+          <div class="vs-p" data-pillar="quality_closure">
+            <div class="vs-p-head"><span class="vs-p-name"><i style="background:#f59e0b"></i>Quality &amp; Closure <small>(20%)</small></span><span class="vs-p-val"><b data-slot="quality_closure">—</b><em class="vs-delta" data-slot="d-quality_closure">—</em></span></div>
+            <div class="vs-track"><div class="vs-fill" style="background:linear-gradient(90deg,#fbbf24,#f97316)"></div><div class="vs-mark" title="Team benchmark"></div></div>
+          </div>
+      </div>
+      <div class="vs-foot">
+        <div class="vs-foot-l">
+          <span class="vs-mini"><b data-slot="csat_good">—</b> Good / <b data-slot="dsat_bad">—</b> Bad = <b data-slot="net_points">—</b> pts</span>
+        </div>
+        <button class="vs-lbtn" type="button" data-slot-btn="profile" aria-expanded="false"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> <span class="lbl-open">Full Profile</span><span class="lbl-close" hidden>Hide Profile</span></button>
+      </div>
+      <div class="vs-prof" hidden>
+        <div><p>Resolution score</p><b><span data-slot="resolution_score">—</span> / 60</b></div>
+        <div><p>Technical QA</p><b data-slot="technical_qa_pct">—</b></div>
+        <div><p>Tickets QA'd</p><b data-slot="tickets_qad">—</b></div>
+        <div><p>Ticket quality</p><b data-slot="ticket_quality_pct">—</b></div>
+        <div><p>Closure rate</p><b data-slot="closure_rate_pct">—</b></div>
+        <div><p>Backlog</p><b data-slot="backlog_pct">—</b></div>
+      </div>
+    </article>
+  </template>
+</div>
+
+<script>
+window.VS = {
+  pillars: [
+    { key: 'technical', label: 'Technical' },
+    { key: 'kpi', label: 'KPI' },
+    { key: 'csat_dsat', label: 'CSAT / DSAT' },
+    { key: 'quality_closure', label: 'Quality & Closure' }
+  ],
+  agentColors: ['#3b5bdb', '#0ea5c6', '#9333ea', '#0f9f7a', '#f59e0b'],
+  pillarColors: ['#4f6bed', '#9333ea', '#0f9f7a', '#f59e0b', '#0ea5c6'],
+  f1: d3.format('.1f'),
+  int: d3.format(','),
+  pct: (v) => v == null ? '—' : d3.format('.1%')(+v),
+  num: (v, f) => (v == null || v === '' || isNaN(+v)) ? '—' : f(+v),
+  signed: (v) => (v == null || isNaN(v)) ? '—' : (v >= 0 ? '+' : '−') + d3.format('.1f')(Math.abs(v)),
+  badgeClass: (r) => !r ? '' : /Exceeds/.test(r) ? '' : /Meets/.test(r) ? 'meets' : /Developing/.test(r) ? 'dev' : 'needs',
+  reduce: () => !window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+};
+window.VSUI = { q: '', sort: 'rank', dir: 1, a: null, b: null, open: new Set() };
+VS.ordered = (rows) => {
+  const q = VSUI.q.trim().toLowerCase();
+  const list = rows.filter((a) => !q || [a.agent, a.strongest_area, a.focus_area, a.rating].some((v) => String(v || '').toLowerCase().includes(q)));
+  const k = VSUI.sort;
+  const nat = k === 'rank' ? (a, b) => a.rank - b.rank : k === 'agent' ? (a, b) => String(a.agent).localeCompare(String(b.agent)) : (a, b) => (+b[k] || 0) - (+a[k] || 0);
+  return list.sort((a, b) => nat(a, b) * VSUI.dir);
+};
+</script>
+
+<script>
+dash.calc('team', {
+  inputs: ['agents', 'bands'],
+  title: 'Team averages and month totals',
+  description: 'Average composite and pillar scores across agents, the leader and gap, and summed monthly counts.',
+  fn: (agents, bands) => {
+    if (!agents.length) return [];
+    const n = agents.length;
+    const sum = (k) => agents.reduce((s, a) => s + (+a[k] || 0), 0);
+    const avg = (k) => sum(k) / n;
+    const ranked = [...agents].sort((a, b) => b.composite - a.composite);
+    const composite = avg('composite');
+    const band = [...bands].sort((a, b) => b.min_score - a.min_score).find((b) => composite >= b.min_score);
+    return [{
+      scope: 'Team', agents: n, composite,
+      technical: avg('technical'), kpi: avg('kpi'), csat_dsat: avg('csat_dsat'),
+      quality_closure: avg('quality_closure'),
+      rating: band ? band.rating : null,
+      leader: ranked[0].agent, leader_score: ranked[0].composite,
+      runner_up: ranked[1] ? ranked[1].agent : null,
+      gap: ranked[1] ? ranked[0].composite - ranked[1].composite : null,
+      csat_good: sum('csat_good'), dsat_bad: sum('dsat_bad'),
+      int_due: sum('int_due'), int_completed: sum('int_completed'), int_on_time: sum('int_on_time')
+    }];
+  }
+});
+
+dash.calc('contributions', {
+  inputs: ['agents', 'pillars'],
+  title: 'Weighted points per pillar',
+  description: 'Each agent\u2019s pillar score multiplied by that pillar\u2019s weight; the points add up to the composite.',
+  fn: (agents, pillars) => {
+    const keyFor = { 'Technical': 'technical', 'KPI': 'kpi', 'CSAT / DSAT': 'csat_dsat', 'Quality & Closure': 'quality_closure' };
+    const out = [];
+    agents.forEach((a) => pillars.forEach((p) => {
+      const score = a[keyFor[p.pillar]];
+      if (score == null) return;
+      out.push({ id: a.agent + ' · ' + p.pillar, agent: a.agent, pillar: p.pillar, score: +score, weight: +p.weight, points: +score * +p.weight });
+    }));
+    return out;
+  }
+});
+</script>
+
+<script>
+(() => {
+  const V = window.VS;
+  const text = (name, src, field, fmt) => dash.draw(name, (el) => {
+    const d = dash.data(src);
+    const row = d.status === 'ok' && d.data && d.data[0];
+    const v = row ? row[field] : null;
+    el.textContent = (v == null || v === '') ? '—' : (fmt ? fmt(v) : String(v));
+  });
+  text('month', 'agents', 'month');
+  text('team-avg', 'team', 'composite', (v) => V.f1(v));
+  dash.draw('cohort', (el) => { const d = dash.data('agents'); el.textContent = d.status === 'ok' ? String(d.data.length) : '—'; });
+})();
+</script>
+
+<script>
+dash.draw('board', (el) => {
+  const V = window.VS;
+  const d = dash.data('agents'), t = dash.data('team');
+  el.replaceChildren();
+  const empty = document.getElementById('board-empty');
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; if (empty) empty.hidden = true; return; }
+  const tpl = document.getElementById('vs-card-tpl');
+  const team = t.status === 'ok' && t.data && t.data[0];
+  const list = V.ordered([...d.data]);
+  if (empty) empty.hidden = list.length > 0;
+  if (!tpl) return;
+  const medals = { 1: ['(Gold)', 'gold'], 2: ['(Silver)', 'silver'], 3: ['(Bronze)', 'bronze'] };
+  list.forEach((a) => {
+    const where = 'agent=' + encodeURIComponent(a.agent);
+    const frag = tpl.content.cloneNode(true);
+    const card = frag.querySelector('.vs-card');
+    if (card) card.id = 'agent-' + String(a.agent).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const set = (slot, value, field) => frag.querySelectorAll('[data-slot="' + slot + '"]').forEach((e) => {
+      e.textContent = value;
+      if (field) { e.dataset.source = 'agents'; e.dataset.field = field; e.dataset.where = where; }
+    });
+    set('initials', String(a.agent || '').slice(0, 2).toUpperCase());
+    set('agent', a.agent, 'agent');
+    set('rank', String(a.rank), 'rank');
+    const m = medals[a.rank];
+    set('medal', m ? m[0] : '');
+    frag.querySelectorAll('.vs-rank').forEach((e) => e.classList.add(m ? m[1] : 'plain'));
+    set('rating', a.rating || '—', 'rating');
+    frag.querySelectorAll('[data-slot="rating"]').forEach((e) => { const c = V.badgeClass(a.rating); if (c) e.classList.add(c); });
+    const bench = team ? +a.composite - +team.composite : null;
+    set('bench', V.signed(bench));
+    frag.querySelectorAll('.vs-bench').forEach((e) => e.classList.add(bench != null && bench < 0 ? 'neg' : 'pos'));
+    set('composite', V.num(a.composite, V.f1), 'composite');
+    set('strongest_area', a.strongest_area || '—', 'strongest_area');
+    set('focus_area', a.focus_area || '—', 'focus_area');
+    V.pillars.forEach((p) => {
+      const v = a[p.key], tv = team ? team[p.key] : null;
+      set(p.key, V.num(v, V.f1), p.key);
+      const dv = (v != null && tv != null) ? +v - +tv : null;
+      set('d-' + p.key, V.signed(dv));
+      frag.querySelectorAll('[data-slot="d-' + p.key + '"]').forEach((e) => { if (dv != null && dv < 0) e.classList.add('neg'); });
+      const row = frag.querySelector('.vs-p[data-pillar="' + p.key + '"]');
+      if (row) {
+        const fill = row.querySelector('.vs-fill'), mk = row.querySelector('.vs-mark');
+        const w = v == null ? 0 : Math.max(0, Math.min(100, +v));
+        if (fill) { fill.style.width = V.reduce() ? w + '%' : '0%'; if (!V.reduce()) requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = w + '%'; })); }
+        if (mk) { if (tv == null) mk.hidden = true; else mk.style.left = Math.max(0, Math.min(100, +tv)) + '%'; }
+      }
+    });
+    set('csat_good', V.num(a.csat_good, V.int), 'csat_good');
+    set('dsat_bad', V.num(a.dsat_bad, V.int), 'dsat_bad');
+    set('net_points', V.num(a.net_points, (v) => (v > 0 ? '+' : '') + V.f1(v)), 'net_points');
+    set('resolution_score', V.num(a.resolution_score, V.int), 'resolution_score');
+    set('technical_qa_pct', V.pct(a.technical_qa_pct), 'technical_qa_pct');
+    set('ticket_quality_pct', V.pct(a.ticket_quality_pct), 'ticket_quality_pct');
+    set('tickets_qad', V.num(a.tickets_qad, V.int), 'tickets_qad');
+    set('closure_rate_pct', V.pct(a.closure_rate_pct), 'closure_rate_pct');
+    set('backlog_pct', V.pct(a.backlog_pct), 'backlog_pct');
+    const btn = frag.querySelector('[data-slot-btn="profile"]'), prof = frag.querySelector('.vs-prof');
+    const show = (on) => {
+      if (prof) prof.hidden = !on;
+      if (btn) { btn.setAttribute('aria-expanded', String(on)); btn.querySelectorAll('.lbl-open').forEach((e) => e.hidden = on); btn.querySelectorAll('.lbl-close').forEach((e) => e.hidden = !on); }
+    };
+    show(VSUI.open.has(a.agent));
+    if (btn) btn.onclick = () => { const on = !VSUI.open.has(a.agent); on ? VSUI.open.add(a.agent) : VSUI.open.delete(a.agent); show(on); };
+    el.append(frag);
+  });
+});
+
+dash.draw('matrix-rows', (tb) => {
+  const V = window.VS;
+  const d = dash.data('agents');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  V.ordered([...d.data]).forEach((a) => {
+    const tr = tb.insertRow();
+    const cell = (v, cls) => { const c = tr.insertCell(); c.textContent = v; if (cls) c.className = cls; return c; };
+    cell(String(a.rank)); cell(a.agent, 'l');
+    V.pillars.forEach((p) => {
+      const c = cell(V.num(a[p.key], V.f1), 'heat');
+      const v = +a[p.key];
+      if (!isNaN(v)) { const t = Math.max(0, Math.min(1, (v - 70) / 30)); c.style.background = 'rgba(59,91,219,' + (0.05 + t * 0.28).toFixed(3) + ')'; c.style.color = t > 0.75 ? '#1e3a8a' : ''; }
+    });
+    cell(V.num(a.composite, V.f1), 'vs-hi');
+    const rc = tr.insertCell(); rc.className = 'l';
+    const bd = document.createElement('span'); bd.className = 'vs-badge ' + V.badgeClass(a.rating); bd.textContent = a.rating || '—'; rc.append(bd);
+  });
+});
+</script>
+
+<script>
+dash.draw('pillar-chart', {
+  mount: (el) => ({ first: true }),
+  update: (el, st) => {
+    const V = window.VS;
+    const d = dash.data('agents'), b = dash.data('bands');
+    el.replaceChildren();
+    if (d.status === 'error') { el.textContent = 'Failed to load'; return; }
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+    const agents = d.data;
+    const exceeds = b.status === 'ok' ? (b.data.find((r) => /Exceeds/.test(r.rating)) || {}).min_score : null;
+
+    const legend = d3.select(el).append('div').attr('class', 'vs-legend');
+    agents.forEach((a, i) => { const s = legend.append('span'); s.append('i').style('background', V.agentColors[i % V.agentColors.length]).style('border-radius', '50%'); s.append('span').text(a.agent); });
+
+    const W = el.clientWidth || 400, rowH = 46, m = { t: 8, r: 16, b: 28, l: 10 };
+    const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Dot plot of each agent\u2019s five pillar scores');
+    // measure widest pillar label
+    const probe = svg.append('text').style('font-size', '12px');
+    m.l = d3.max(V.pillars, (p) => { probe.text(p.label); return probe.node().getComputedTextLength(); }) + 14;
+    probe.remove();
+    const H = m.t + m.b + rowH * V.pillars.length;
+    svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    const all = agents.flatMap((a) => V.pillars.map((p) => +a[p.key]).filter((v) => !isNaN(v)));
+    const lo = Math.min(Math.floor((d3.min(all) - 4) / 5) * 5, exceeds != null ? exceeds - 5 : 100);
+    const x = d3.scaleLinear().domain([Math.max(0, lo), 100]).range([m.l, W - m.r]);
+    const y = d3.scaleBand().domain(V.pillars.map((p) => p.key)).range([m.t, H - m.b]).padding(0.2);
+
+    const ticks = Math.max(2, Math.floor((W - m.l - m.r) / 70));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(ticks).tickSize(0).tickPadding(8));
+    svg.append('g').selectAll('line').data(x.ticks(ticks)).join('line').attr('x1', (v) => x(v)).attr('x2', (v) => x(v))
+      .attr('y1', m.t).attr('y2', H - m.b).style('stroke', '#edf1f7');
+    svg.append('g').selectAll('text').data(V.pillars).join('text').attr('x', m.l - 10).attr('y', (p) => y(p.key) + y.bandwidth() / 2)
+      .attr('text-anchor', 'end').attr('dominant-baseline', 'central').style('font-size', '12px').style('fill', '#0f1f3d').text((p) => p.label);
+    if (exceeds != null) {
+      svg.append('line').attr('x1', x(exceeds)).attr('x2', x(exceeds)).attr('y1', m.t).attr('y2', H - m.b)
+        .style('stroke', '#0b2a5b').attr('stroke-dasharray', '4 3').attr('stroke-width', 1.5);
+    }
+    svg.insert('g', ':first-child').selectAll('rect').data(V.pillars.filter((p, k) => k % 2 === 0)).join('rect')
+      .attr('x', 0).attr('width', W).attr('y', (p) => y(p.key) - y.step() * y.paddingInner() / 2).attr('height', y.step()).style('fill', '#f7f9fd');
+    // range line per pillar
+    const rows = svg.append('g').selectAll('g').data(V.pillars).join('g').attr('transform', (p) => `translate(0,${y(p.key) + y.bandwidth() / 2})`);
+    rows.append('line').attr('x1', (p) => x(d3.min(agents, (a) => +a[p.key]))).attr('x2', (p) => x(d3.max(agents, (a) => +a[p.key])))
+      .style('stroke', '#d5dce8').attr('stroke-width', 4).attr('stroke-linecap', 'round');
+
+    const tip = d3.select(el).append('div').attr('class', 'vs-tip').style('opacity', 0);
+    const pts = [];
+    V.pillars.forEach((p) => agents.forEach((a, i) => { if (a[p.key] != null) pts.push({ p, a, i, v: +a[p.key] }); }));
+    const dots = svg.append('g').selectAll('circle').data(pts).join('circle')
+      .attr('cx', (o) => x(o.v)).attr('cy', (o) => y(o.p.key) + y.bandwidth() / 2)
+      .attr('r', 7).style('fill', (o) => V.agentColors[o.i % V.agentColors.length]).style('stroke', '#fff').attr('stroke-width', 2.5).style('filter', 'drop-shadow(0 1px 2px rgba(11,42,91,.25))')
+      .style('cursor', 'pointer')
+      .on('pointerenter pointermove', (ev, o) => {
+        const [px, py] = d3.pointer(ev, el);
+        tip.style('opacity', 1).html('');
+        tip.append('div').append('b').text(o.a.agent);
+        tip.append('div').text(o.p.label + ': ' + V.f1(o.v));
+        const tw = tip.node().offsetWidth;
+        tip.style('left', Math.min(Math.max(0, px + 12), el.clientWidth - tw) + 'px').style('top', (py - 44) + 'px');
+      })
+      .on('pointerleave', () => tip.style('opacity', 0));
+    if (st.first && !V.reduce()) { dots.attr('r', 0).transition().duration(600).delay((o, k) => k * 40).attr('r', 7); }
+    st.first = false;
+  }
+});
+</script>
+
+<script>
+dash.draw('contrib-chart', {
+  mount: () => ({ first: true }),
+  update: (el, st) => {
+    const V = window.VS;
+    const d = dash.data('contributions');
+    el.replaceChildren();
+    if (d.status === 'error') { el.textContent = 'Failed to load'; return; }
+    if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; return; }
+    const rows = d.data;
+    const pillars = [...new Set(rows.map((r) => r.pillar))];
+    const agents = [...new Set(rows.map((r) => r.agent))];
+    const color = d3.scaleOrdinal().domain(pillars).range(V.pillarColors);
+
+    const legend = d3.select(el).append('div').attr('class', 'vs-legend');
+    pillars.forEach((p) => { const s = legend.append('span'); s.append('i').style('background', color(p)); s.append('span').text(p); });
+
+    const W = el.clientWidth || 400, barH = 40, m = { t: 6, r: 50, b: 28, l: 10 };
+    const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Stacked bars of weighted points per pillar for each agent');
+    const probe = svg.append('text').style('font-size', '13px');
+    m.l = d3.max(agents, (a) => { probe.text(a); return probe.node().getComputedTextLength(); }) + 14;
+    probe.remove();
+    const H = m.t + m.b + agents.length * (barH + 18);
+    svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    const x = d3.scaleLinear().domain([0, 100]).range([m.l, W - m.r]);
+    const y = d3.scaleBand().domain(agents).range([m.t, H - m.b]).padding(0.3);
+    const ticks = Math.max(2, Math.floor((W - m.l - m.r) / 70));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(ticks).tickSize(0).tickPadding(8));
+    svg.append('g').selectAll('text').data(agents).join('text').attr('x', m.l - 10).attr('y', (a) => y(a) + y.bandwidth() / 2)
+      .attr('text-anchor', 'end').attr('dominant-baseline', 'central').style('font-size', '13px').style('font-weight', 600).style('fill', '#0f1f3d').text((a) => a);
+
+    const segs = [];
+    agents.forEach((a) => { let acc = 0; pillars.forEach((p) => { const r = rows.find((q) => q.agent === a && q.pillar === p); if (r) { segs.push({ ...r, x0: acc, x1: acc + r.points }); acc += r.points; } }); });
+    const tip = d3.select(el).append('div').attr('class', 'vs-tip').style('opacity', 0);
+    const g = svg.append('g').selectAll('g').data(segs).join('g');
+    const rects = g.append('rect').attr('x', (s) => x(s.x0)).attr('y', (s) => y(s.agent)).attr('height', y.bandwidth())
+      .attr('width', (s) => Math.max(0, x(s.x1) - x(s.x0) - 1.5)).attr('rx', 3).style('fill', (s) => color(s.pillar)).style('cursor', 'pointer')
+      .on('pointerenter pointermove', (ev, s) => {
+        const [px, py] = d3.pointer(ev, el);
+        tip.style('opacity', 1).html('');
+        tip.append('div').append('b').text(s.agent + ' · ' + s.pillar);
+        tip.append('div').text(V.f1(s.score) + ' × ' + d3.format('.0%')(s.weight) + ' = ' + V.f1(s.points) + ' pts');
+        const tw = tip.node().offsetWidth;
+        tip.style('left', Math.min(Math.max(0, px + 12), el.clientWidth - tw) + 'px').style('top', (py - 48) + 'px');
+      })
+      .on('pointerleave', () => tip.style('opacity', 0));
+    g.append('text').attr('x', (s) => (x(s.x0) + x(s.x1)) / 2).attr('y', (s) => y(s.agent) + y.bandwidth() / 2)
+      .attr('text-anchor', 'middle').attr('dominant-baseline', 'central').style('font-size', '11px').style('fill', (s, i) => pillars.indexOf(s.pillar) >= 3 ? '#0f1f3d' : '#fff')
+      .style('pointer-events', 'none').text((s) => (x(s.x1) - x(s.x0) > 30 ? V.f1(s.points) : ''));
+    // totals at bar end
+    agents.forEach((a) => {
+      const tot = d3.sum(segs.filter((s) => s.agent === a), (s) => s.points);
+      svg.append('text').attr('x', x(tot) + 6).attr('y', y(a) + y.bandwidth() / 2).attr('dominant-baseline', 'central')
+        .style('font-size', '13px').style('font-weight', 600).style('fill', '#0b2a5b').text(V.f1(tot));
+    });
+    if (st.first && !V.reduce()) { rects.attr('width', 0).transition().duration(700).ease(d3.easeCubicOut).attr('width', (s) => Math.max(0, x(s.x1) - x(s.x0) - 1.5)); }
+    st.first = false;
+  }
+});
+</script>
+
+<script>
+dash.draw('team-row', (foot) => {
+  const V = window.VS;
+  const t = dash.data('team');
+  foot.replaceChildren();
+  if (t.status !== 'ok' || !t.data || !t.data[0]) return;
+  const tm = t.data[0];
+  const tr = foot.insertRow();
+  const cell = (v, field, cls) => { const c = tr.insertCell(); c.textContent = v; if (cls) c.className = cls; if (field) { c.dataset.source = 'team'; c.dataset.field = field; c.dataset.row = '0'; } };
+  cell(''); cell('Team average', null, 'l');
+  V.pillars.forEach((p) => cell(V.num(tm[p.key], V.f1), p.key));
+  cell(V.num(tm.composite, V.f1), 'composite');
+  cell(tm.rating || '—', 'rating', 'l');
+});
+
+dash.draw('input-rows', (tb) => {
+  const V = window.VS;
+  const d = dash.data('agents');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  d.data.forEach((a) => {
+    const tr = tb.insertRow();
+    const cell = (v, cls) => { const c = tr.insertCell(); c.textContent = v; if (cls) c.className = cls; };
+    cell(a.agent, 'l');
+    cell(V.num(a.resolution_score, V.int)); cell(V.pct(a.technical_qa_pct)); cell(V.num(a.tickets_qad, V.int));
+    cell(V.num(a.csat_good, V.int)); cell(V.num(a.dsat_bad, V.int)); cell(V.num(a.net_points, (v) => (v > 0 ? '+' : '') + V.f1(v)));
+    cell(V.pct(a.ticket_quality_pct)); cell(V.pct(a.closure_rate_pct)); cell(V.pct(a.backlog_pct));
+  });
+});
+
+dash.draw('weight-rows', (tb) => {
+  const d = dash.data('pillars');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  d.data.forEach((p) => { const tr = tb.insertRow(); const a = tr.insertCell(); a.className = 'l'; a.textContent = p.pillar; tr.insertCell().textContent = d3.format('.0%')(+p.weight); });
+});
+
+dash.draw('band-rows', (tb) => {
+  const d = dash.data('bands');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  [...d.data].sort((a, b) => b.min_score - a.min_score).forEach((r) => { const tr = tb.insertRow(); const a = tr.insertCell(); a.className = 'l'; a.textContent = r.rating; tr.insertCell().textContent = d3.format('d')(+r.min_score); });
+});
+</script>
+
+<script>
+(() => {
+  const V = window.VS;
+  const pick = () => {
+    const d = dash.data('agents');
+    if (d.status !== 'ok' || !d.data.length) return null;
+    const rows = [...d.data].sort((x, y) => x.rank - y.rank);
+    const names = rows.map((r) => r.agent);
+    if (!names.includes(VSUI.a)) VSUI.a = names[0];
+    if (!names.includes(VSUI.b) || VSUI.b === VSUI.a) VSUI.b = names.find((n) => n !== VSUI.a) || names[0];
+    return { rows, A: rows.find((r) => r.agent === VSUI.a), B: rows.find((r) => r.agent === VSUI.b) };
+  };
+  const redraw = () => ['h2h-a', 'h2h-b', 'h2h-name-a', 'h2h-name-b', 'h2h-comp-a', 'h2h-comp-b', 'h2h-wins-a', 'h2h-wins-b', 'h2h-chart'].forEach((n) => dash.draw(n));
+  const select = (name, side) => dash.draw(name, (sel) => {
+    const p = pick();
+    sel.replaceChildren(...(p ? p.rows.map((r) => new Option(r.agent, r.agent)) : []));
+    if (p) sel.value = VSUI[side];
+    sel.onchange = () => { VSUI[side] = sel.value; if (VSUI.a === VSUI.b) { const o = p.rows.find((r) => r.agent !== sel.value); if (o) VSUI[side === 'a' ? 'b' : 'a'] = o.agent; } redraw(); };
+  });
+  select('h2h-a', 'a'); select('h2h-b', 'b');
+  const wins = (X, Y) => V.pillars.filter((p) => X[p.key] != null && Y[p.key] != null && +X[p.key] > +Y[p.key]).length;
+  const mk = (name, fn) => dash.draw(name, (el) => {
+    const p = pick();
+    el.removeAttribute('data-source'); el.removeAttribute('data-field'); el.removeAttribute('data-where');
+    if (!p || !p.A || !p.B) { el.textContent = '—'; return; }
+    fn(el, p);
+  });
+  const markAgent = (el, agent, field) => { el.dataset.source = 'agents'; el.dataset.field = field; el.dataset.where = 'agent=' + encodeURIComponent(agent); };
+  mk('h2h-name-a', (el, p) => { el.textContent = p.A.agent; markAgent(el, p.A.agent, 'agent'); });
+  mk('h2h-name-b', (el, p) => { el.textContent = p.B.agent; markAgent(el, p.B.agent, 'agent'); });
+  mk('h2h-comp-a', (el, p) => { el.textContent = V.num(p.A.composite, V.f1); markAgent(el, p.A.agent, 'composite'); });
+  mk('h2h-comp-b', (el, p) => { el.textContent = V.num(p.B.composite, V.f1); markAgent(el, p.B.agent, 'composite'); });
+  mk('h2h-wins-a', (el, p) => { el.textContent = String(wins(p.A, p.B)); });
+  mk('h2h-wins-b', (el, p) => { el.textContent = String(wins(p.B, p.A)); });
+
+  dash.draw('h2h-chart', (el) => {
+    const p = pick();
+    el.replaceChildren();
+    const d = dash.data('agents');
+    if (d.status === 'error') { el.textContent = 'Failed to load'; return; }
+    if (!p || !p.A || !p.B) { el.textContent = '—'; return; }
+    const { A, B } = p;
+    const W = el.clientWidth || 600, rowH = 50, H = rowH * V.pillars.length + 10;
+    const mid = W / 2, gap = Math.min(80, W * 0.16);
+    const all = V.pillars.flatMap((q) => [+A[q.key], +B[q.key]]).filter((v) => !isNaN(v));
+    const lo = Math.max(0, Math.floor((d3.min(all) - 10) / 10) * 10);
+    const half = mid - gap / 2 - 46;
+    const s = d3.scaleLinear().domain([lo, 100]).range([0, Math.max(40, half)]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Pillar-by-pillar comparison of ' + A.agent + ' and ' + B.agent);
+    const tip = d3.select(el).append('div').attr('class', 'vs-tip').style('opacity', 0);
+    V.pillars.forEach((q, i) => {
+      const y = 6 + i * rowH, va = +A[q.key], vb = +B[q.key];
+      const g = svg.append('g');
+      if (i % 2 === 0) g.append('rect').attr('x', 0).attr('y', y - 4).attr('width', W).attr('height', rowH).attr('rx', 8).style('fill', '#f8fafc');
+      g.append('text').attr('x', mid).attr('y', y + 10).attr('text-anchor', 'middle').style('font-size', '12px').style('font-weight', 700).style('fill', '#334155').text(q.label);
+      const by = y + 20, bh = 14;
+      g.append('rect').attr('x', mid - gap / 2 - half).attr('y', by).attr('width', half).attr('height', bh).attr('rx', 7).style('fill', '#eef1f7');
+      g.append('rect').attr('x', mid + gap / 2).attr('y', by).attr('width', half).attr('height', bh).attr('rx', 7).style('fill', '#eef1f7');
+      const wa = isNaN(va) ? 0 : s(va), wb = isNaN(vb) ? 0 : s(vb);
+      const ra = g.append('rect').attr('x', mid - gap / 2 - wa).attr('y', by).attr('width', wa).attr('height', bh).attr('rx', 7).style('fill', va >= vb ? '#3b5bdb' : '#a5b4fc');
+      const rb = g.append('rect').attr('x', mid + gap / 2).attr('y', by).attr('width', wb).attr('height', bh).attr('rx', 7).style('fill', vb >= va ? '#0e7490' : '#a5f3fc');
+      g.append('text').attr('x', mid - gap / 2 - half - 8).attr('y', by + bh / 2).attr('text-anchor', 'end').attr('dominant-baseline', 'central')
+        .style('font-family', 'var(--font-anthropic-mono)').style('font-size', '12px').style('font-weight', 700).style('fill', va >= vb ? '#3b5bdb' : '#64748b').text(isNaN(va) ? '—' : V.f1(va));
+      g.append('text').attr('x', mid + gap / 2 + half + 8).attr('y', by + bh / 2).attr('dominant-baseline', 'central')
+        .style('font-family', 'var(--font-anthropic-mono)').style('font-size', '12px').style('font-weight', 700).style('fill', vb >= va ? '#0e7490' : '#64748b').text(isNaN(vb) ? '—' : V.f1(vb));
+      const diff = va - vb;
+      g.append('text').attr('x', mid).attr('y', by + bh / 2).attr('text-anchor', 'middle').attr('dominant-baseline', 'central')
+        .style('font-family', 'var(--font-anthropic-mono)').style('font-size', '11px').style('fill', '#64748b').text(isNaN(diff) ? '' : diff === 0 ? 'tie' : diff > 0 ? '◀ ' + V.f1(diff) : V.f1(-diff) + ' ▶');
+      [[ra, A, va], [rb, B, vb]].forEach(([r, who, v]) => r.style('cursor', 'pointer')
+        .on('pointerenter pointermove', (ev) => {
+          const [px, py] = d3.pointer(ev, el);
+          tip.style('opacity', 1).html(''); tip.append('div').append('b').text(who.agent); tip.append('div').text(q.label + ': ' + (isNaN(v) ? '—' : V.f1(v)));
+          const tw = tip.node().offsetWidth; tip.style('left', Math.min(Math.max(0, px + 12), el.clientWidth - tw) + 'px').style('top', (py - 46) + 'px');
+        }).on('pointerleave', () => tip.style('opacity', 0)));
+      if (!V.reduce()) { ra.attr('x', mid - gap / 2).attr('width', 0).transition().duration(700).delay(i * 60).attr('x', mid - gap / 2 - wa).attr('width', wa); rb.attr('width', 0).transition().duration(700).delay(i * 60).attr('width', wb); }
+    });
+  });
+})();
+</script>
+
+<script>
+(() => {
+  // Tabs: show one view, keep it in the link.
+  const tabs = document.querySelectorAll('.vs-tab[data-tab]');
+  const views = document.querySelectorAll('section[data-view]');
+  const open = (id) => {
+    let found = false;
+    views.forEach((v) => { const on = v.id === id; v.hidden = !on; if (on) found = true; });
+    if (!found) return false;
+    tabs.forEach((t) => { const on = t.dataset.tab === id; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
+    return true;
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => { if (open(t.dataset.tab)) dash.setLink(t.dataset.tab); }));
+  const h = (location.hash || '').slice(1);
+  if (h) open(h);
+  window.addEventListener('hashchange', () => { const k = (location.hash || '').slice(1); if (k) open(k); });
+
+  // Weighting model panel
+  document.querySelectorAll('#btn-weights').forEach((b) => b.addEventListener('click', () => {
+    const p = document.getElementById('weights'); if (!p) return;
+    p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden));
+  }));
+
+  // Filter and sort
+  const redraw = () => { dash.draw('board'); dash.draw('matrix-rows'); };
+  document.querySelectorAll('#vs-q').forEach((i) => i.addEventListener('input', () => { VSUI.q = i.value; redraw(); }));
+  document.querySelectorAll('#vs-sort').forEach((s) => s.addEventListener('change', () => { VSUI.sort = s.value; VSUI.dir = 1; document.querySelectorAll('#vs-dir').forEach((b) => b.classList.remove('desc')); redraw(); }));
+  document.querySelectorAll('#vs-dir').forEach((b) => b.addEventListener('click', () => { VSUI.dir *= -1; b.classList.toggle('desc', VSUI.dir < 0); redraw(); }));
+})();
+</script>
+
+</div>
+</body>
+</html>
